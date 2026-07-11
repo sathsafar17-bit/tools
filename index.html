@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All-in-One: NSDL e-Sign + Aadhar PVC Cropping</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eef4;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .main-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .main-header h1 {
+            font-size: 32px;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+
+        .main-header p {
+            color: #555;
+            font-size: 15px;
+        }
+
+        .three-columns {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 330px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            padding: 24px;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            text-align: center;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid;
+        }
+
+        .card-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .card-header p {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .card.photo .card-header { border-bottom-color: #2563eb; }
+        .card.photo .card-header h2 { color: #2563eb; }
+
+        .card.signature .card-header { border-bottom-color: #16a34a; }
+        .card.signature .card-header h2 { color: #16a34a; }
+
+        .card.aadhar .card-header { border-bottom-color: #dc2626; }
+        .card.aadhar .card-header h2 { color: #dc2626; }
+
+        .spec-box {
+            background: #f8f9fc;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            text-align: center;
+            border: 1px solid #e0e4e8;
+        }
+
+        .spec-box span {
+            font-weight: 700;
+        }
+
+        .photo .spec-box span { color: #2563eb; }
+        .signature .spec-box span { color: #16a34a; }
+        .aadhar .spec-box span { color: #dc2626; }
+
+        .warning-text {
+            font-size: 11px;
+            color: #e67e22;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .file-row {
+            background: #f5f6fa;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .file-label {
+            font-weight: 600;
+            color: #333;
+            min-width: 120px;
+            font-size: 14px;
+        }
+
+        .choose-btn {
+            background: #e0e4ec;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .choose-btn:hover {
+            background: #d0d4dc;
+        }
+
+        .file-name {
+            color: #888;
+            font-size: 12px;
+            font-style: italic;
+            word-break: break-all;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .preview-area {
+            text-align: center;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .preview-area img {
+            max-width: 160px;
+            max-height: 160px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            padding: 4px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .signature .preview-area img {
+            max-height: 200px;
+            max-width: 120px;
+        }
+
+        .aadhar .preview-area img {
+            max-width: 200px;
+            max-height: 140px;
+        }
+
+        .size-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: #2c3e66;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #1e2a4a;
+        }
+
+        .btn-primary:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            flex: 1;
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .btn-success:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .btn-aadhar {
+            background: #dc2626;
+        }
+
+        .btn-aadhar:hover {
+            background: #b91c1c;
+        }
+
+        .message {
+            font-size: 12px;
+            margin-top: 12px;
+            padding: 8px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        hr {
+            margin: 30px 0 20px;
+            border: none;
+            border-top: 1px solid #ddd;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #888;
+            font-size: 12px;
+        }
+
+        @media (max-width: 1100px) {
+            .three-columns {
+                flex-direction: column;
+                align-items: center;
+            }
+            .card {
+                width: 100%;
+                max-width: 450px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="main-header">
+        <h1> All-in-One Tool</h1>
+        <p><NSDL-UTI></NSDL-UTI> e-Sign (Photo + Signature) + Aadhar PVC Card Cropping</p>
+    </div>
+
+    <div class="three-columns">
+        
+        <!-- 1. PHOTO (213x213 px) -->
+        <div class="card photo">
+            <div class="card-header">
+                <h2>📸 Photo Resize</h2>
+                <p>NSDL _ UTI e-Sign / PAN Card</p>
+            </div>
+            <div class="spec-box">
+                🎯 <span>213 x 213 px</span> (Square Photo) | Size: 10-50 KB<br>
+                <span style="color:#2563eb;">✓ Color Photo (JPG/PNG)</span>
+            </div>
+            <div class="file-row">
+                <span class="file-label">Select Photo:</span>
+                <button class="choose-btn" id="photoChooseBtn">Choose File</button>
+                <span class="file-name" id="photoFileName">No file chosen</span>
+                <input type="file" id="photoInput" accept="image/jpeg, image/png, image/jpg">
+            </div>
+            <div class="preview-area" id="photoPreviewArea">
+                <img id="photoPreviewImg" alt="Preview">
+                <div class="size-info" id="photoSizeInfo"></div>
+            </div>
+            <div class="button-row">
+                <button class="btn-primary" id="photoCropBtn" disabled>Crop Photo</button>
+                <button class="btn-success" id="photoDownloadBtn" disabled>Download</button>
+            </div>
+            <div class="message" id="photoMsg"></div>
+        </div>
+
+        <!-- 2. SIGNATURE (200x400 px) with Thumb restriction -->
+        <div class="card signature">
+            <div class="card-header">
+                <h2>✍️ Signature Resize</h2>
+                <p>NSDL _ UTI e-Sign / PAN Card</p>
+            </div>
+            <div class="spec-box">
+                🎯 <span>200 x 400 px</span> (Vertical) | Size: 10-30 KB<br>
+                <span style="color:#e67e22;">⚠️ Thumb Image Not Allowed</span>
+            </div>
+            <div class="file-row">
+                <span class="file-label">Select Signature:</span>
+                <button class="choose-btn" id="sigChooseBtn">Choose File</button>
+                <span class="file-name" id="sigFileName">No file chosen</span>
+                <input type="file" id="sigInput" accept="image/jpeg, image/png, image/jpg">
+            </div>
+            <div class="preview-area" id="sigPreviewArea">
+                <img id="sigPreviewImg" alt="Preview">
+                <div class="size-info" id="sigSizeInfo"></div>
+            </div>
+            <div class="button-row">
+                <button class="btn-primary" id="sigCropBtn" disabled>Crop Signature</button>
+                <button class="btn-success" id="sigDownloadBtn" disabled>Download</button>
+            </div>
+            <div class="message" id="sigMsg"></div>
+        </div>
+
+        <!-- 3. AADHAR PVC CARD (840x540) -->
+        <div class="card aadhar">
+            <div class="card-header">
+                <h2>🪪 Aadhar PVC Cropping</h2>
+                <p>Aadhar Card को Crop करें</p>
+            </div>
+            <div class="spec-box">
+                🎯 <span>840 x 540 px</span> | PVC Print Ready | Max 200 KB
+            </div>
+            <div class="file-row">
+                <span class="file-label">Select Aadhar:</span>
+                <button class="choose-btn" id="aadharChooseBtn">Choose File</button>
+                <span class="file-name" id="aadharFileName">No file chosen</span>
+                <input type="file" id="aadharInput" accept="image/jpeg, image/png, image/jpg">
+            </div>
+            <div class="preview-area" id="aadharPreviewArea">
+                <img id="aadharPreviewImg" alt="Aadhar Preview">
+                <div class="size-info" id="aadharSizeInfo"></div>
+            </div>
+            <div class="button-row">
+                <button class="btn-primary btn-aadhar" id="aadharCropBtn" disabled>✂️ Crop Aadhar</button>
+                <button class="btn-success" id="aadharDownloadBtn" disabled>⬇️ Download</button>
+            </div>
+            <div class="message" id="aadharMsg"></div>
+        </div>
+    </div>
+    <hr>
+    <footer>✅ 100% Local Processing | No Data Upload | NSDL (213x213 Photo + 200x400 Signature) + Aadhar PVC</footer>
+</div>
+
+<script>
+    // ========== PHOTO (213x213) ==========
+    const photoChooseBtn = document.getElementById('photoChooseBtn');
+    const photoInput = document.getElementById('photoInput');
+    const photoFileName = document.getElementById('photoFileName');
+    const photoPreviewArea = document.getElementById('photoPreviewArea');
+    const photoPreviewImg = document.getElementById('photoPreviewImg');
+    const photoSizeInfo = document.getElementById('photoSizeInfo');
+    const photoCropBtn = document.getElementById('photoCropBtn');
+    const photoDownloadBtn = document.getElementById('photoDownloadBtn');
+    const photoMsg = document.getElementById('photoMsg');
+
+    // ========== SIGNATURE (200x400) ==========
+    const sigChooseBtn = document.getElementById('sigChooseBtn');
+    const sigInput = document.getElementById('sigInput');
+    const sigFileName = document.getElementById('sigFileName');
+    const sigPreviewArea = document.getElementById('sigPreviewArea');
+    const sigPreviewImg = document.getElementById('sigPreviewImg');
+    const sigSizeInfo = document.getElementById('sigSizeInfo');
+    const sigCropBtn = document.getElementById('sigCropBtn');
+    const sigDownloadBtn = document.getElementById('sigDownloadBtn');
+    const sigMsg = document.getElementById('sigMsg');
+
+    // ========== AADHAR ==========
+    const aadharChooseBtn = document.getElementById('aadharChooseBtn');
+    const aadharInput = document.getElementById('aadharInput');
+    const aadharFileName = document.getElementById('aadharFileName');
+    const aadharPreviewArea = document.getElementById('aadharPreviewArea');
+    const aadharPreviewImg = document.getElementById('aadharPreviewImg');
+    const aadharSizeInfo = document.getElementById('aadharSizeInfo');
+    const aadharCropBtn = document.getElementById('aadharCropBtn');
+    const aadharDownloadBtn = document.getElementById('aadharDownloadBtn');
+    const aadharMsg = document.getElementById('aadharMsg');
+
+    let photoOriginal = null, photoResized = null;
+    let sigOriginal = null, sigResized = null;
+    let aadharOriginal = null, aadharCropped = null;
+
+    const PHOTO_W = 213, PHOTO_H = 213, PHOTO_MAX_KB = 50;
+    const SIG_W = 200, SIG_H = 400, SIG_MAX_KB = 30;
+    const AADHAR_W = 840, AADHAR_H = 540, AADHAR_MAX_KB = 200;
+
+    function resizeImage(img, targetW, targetH, maxKB, qualityStart = 0.9) {
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        
+        let quality = qualityStart;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        let kb = Math.round((dataUrl.length - 'data:image/jpeg;base64,'.length) * 3/4 / 1024);
+        
+        let attempts = 0;
+        while (kb > maxKB && quality > 0.2 && attempts < 15) {
+            quality -= 0.06;
+            dataUrl = canvas.toDataURL('image/jpeg', quality);
+            kb = Math.round((dataUrl.length - 'data:image/jpeg;base64,'.length) * 3/4 / 1024);
+            attempts++;
+        }
+        return { dataUrl, kb };
+    }
+
+    // ========== PHOTO ==========
+    photoChooseBtn.onclick = () => photoInput.click();
+    photoInput.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        photoFileName.innerText = file.name;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+                photoOriginal = img;
+                const res = resizeImage(img, PHOTO_W, PHOTO_H, PHOTO_MAX_KB);
+                photoResized = res.dataUrl;
+                photoPreviewArea.style.display = 'block';
+                photoPreviewImg.src = res.dataUrl;
+                photoSizeInfo.innerText = `Size: ${res.kb} KB (213x213 px)`;
+                if (res.kb <= PHOTO_MAX_KB) {
+                    photoCropBtn.disabled = false;
+                    photoDownloadBtn.disabled = false;
+                    photoMsg.innerHTML = '✅ Photo ready!';
+                    photoMsg.className = 'message success';
+                } else {
+                    photoMsg.innerHTML = `⚠️ ${res.kb} KB > 50 KB`;
+                    photoMsg.className = 'message error';
+                }
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+    photoCropBtn.onclick = () => {
+        if (photoOriginal) {
+            const res = resizeImage(photoOriginal, PHOTO_W, PHOTO_H, PHOTO_MAX_KB);
+            photoResized = res.dataUrl;
+            photoPreviewImg.src = res.dataUrl;
+            photoSizeInfo.innerText = `Size: ${res.kb} KB (Cropped 213x213)`;
+            if (res.kb <= PHOTO_MAX_KB) photoDownloadBtn.disabled = false;
+        }
+    };
+    photoDownloadBtn.onclick = () => {
+        if (photoResized) {
+            const link = document.createElement('a');
+            link.download = 'nsdl_photo_213x213.jpg';
+            link.href = photoResized;
+            link.click();
+            photoMsg.innerHTML = '✅ Downloaded!';
+        }
+    };
+
+    // ========== SIGNATURE (200x400) ==========
+    sigChooseBtn.onclick = () => sigInput.click();
+    sigInput.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        sigFileName.innerText = file.name;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+                // Check if image looks like a thumb (small dimension check)
+                if (img.width < 50 || img.height < 50) {
+                    sigMsg.innerHTML = '❌ Thumb Image Not Allowed! Please upload proper signature.';
+                    sigMsg.className = 'message error';
+                    return;
+                }
+                sigOriginal = img;
+                const res = resizeImage(img, SIG_W, SIG_H, SIG_MAX_KB);
+                sigResized = res.dataUrl;
+                sigPreviewArea.style.display = 'block';
+                sigPreviewImg.src = res.dataUrl;
+                sigSizeInfo.innerText = `Size: ${res.kb} KB (200x400 px)`;
+                if (res.kb <= SIG_MAX_KB) {
+                    sigCropBtn.disabled = false;
+                    sigDownloadBtn.disabled = false;
+                    sigMsg.innerHTML = '✅ Signature ready!';
+                    sigMsg.className = 'message success';
+                } else {
+                    sigMsg.innerHTML = `⚠️ ${res.kb} KB > 30 KB`;
+                    sigMsg.className = 'message error';
+                }
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+    sigCropBtn.onclick = () => {
+        if (sigOriginal) {
+            const res = resizeImage(sigOriginal, SIG_W, SIG_H, SIG_MAX_KB);
+            sigResized = res.dataUrl;
+            sigPreviewImg.src = res.dataUrl;
+            sigSizeInfo.innerText = `Size: ${res.kb} KB (Cropped 200x400)`;
+            if (res.kb <= SIG_MAX_KB) sigDownloadBtn.disabled = false;
+        }
+    };
+    sigDownloadBtn.onclick = () => {
+        if (sigResized) {
+            const link = document.createElement('a');
+            link.download = 'nsdl_signature_200x400.jpg';
+            link.href = sigResized;
+            link.click();
+            sigMsg.innerHTML = '✅ Downloaded!';
+        }
+    };
+
+    // ========== AADHAR ==========
+    aadharChooseBtn.onclick = () => aadharInput.click();
+    aadharInput.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        aadharFileName.innerText = file.name;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+                aadharOriginal = img;
+                const res = resizeImage(img, AADHAR_W, AADHAR_H, AADHAR_MAX_KB, 0.95);
+                aadharCropped = res.dataUrl;
+                aadharPreviewArea.style.display = 'block';
+                aadharPreviewImg.src = res.dataUrl;
+                aadharSizeInfo.innerText = `Size: ${res.kb} KB (840x540 px)`;
+                aadharCropBtn.disabled = false;
+                aadharDownloadBtn.disabled = false;
+                aadharMsg.innerHTML = '✅ Aadhar ready for PVC print!';
+                aadharMsg.className = 'message success';
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+    aadharCropBtn.onclick = () => {
+        if (aadharOriginal) {
+            const res = resizeImage(aadharOriginal, AADHAR_W, AADHAR_H, AADHAR_MAX_KB, 0.95);
+            aadharCropped = res.dataUrl;
+            aadharPreviewImg.src = res.dataUrl;
+            aadharSizeInfo.innerText = `Size: ${res.kb} KB (Cropped 840x540)`;
+            aadharDownloadBtn.disabled = false;
+        }
+    };
+    aadharDownloadBtn.onclick = () => {
+        if (aadharCropped) {
+            const link = document.createElement('a');
+            link.download = 'aadhar_pvc_840x540.jpg';
+            link.href = aadharCropped;
+            link.click();
+            aadharMsg.innerHTML = '✅ Downloaded! Ready for PVC printing.';
+        }
+    };
+</script>
+</body>
+</html>
